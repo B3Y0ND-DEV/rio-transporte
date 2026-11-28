@@ -1,8 +1,6 @@
 const express = require("express");
 const { DatabaseSync } = require("node:sqlite");
 const path = require("node:path");
-const { error } = require("node:console");
-const { json } = require("node:stream/consumers");
 
 
 const app = express();
@@ -98,6 +96,23 @@ app.get("/paradas/:id", (req, res) => {
     res.json(parada);
 });
 
+
+const consultaBuscaLinhas = banco.prepare(`
+    SELECT route_id, route_short_name AS numero, route_long_name AS nome
+    FROM routes
+    WHERE route_short_name LIKE ? OR route_long_name LIKE ?
+    ORDER BY route_short_name
+    LIMIT 30
+`);
+
+app.get("/linhas", (req, res) => {
+    const termo = String(req.query.busca ?? "").trim();
+    if (termo.length < 2) {
+        return res.status(400).json({ erro: "Digite pelo menos 2 caracteres" });
+    }
+  const padrao = `%${termo}%`;
+    res.json(consultaBuscaLinhas.all(padrao, padrao));
+});
 
 
 

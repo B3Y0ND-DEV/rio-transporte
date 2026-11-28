@@ -187,38 +187,26 @@ marcadorEvento.on("click", () => {
     btnLink.textContent = "ACESSAR SITE DO EVENTO";
     document.querySelector(".cartao").appendChild(btnLink);
 });
+
 // --- LÓGICA DE NAVEGAÇÃO DAS ABAS ---
 const botoesAba = document.querySelectorAll(".menu .aba");
-const secaoInicio = document.getElementById("secao-inicio");
-const secaoMelhorias = document.getElementById("secao-melhorias");
+const secoes = {
+    inicio: document.getElementById("secao-inicio"),
+    linhas: document.getElementById("secao-linhas"),
+    melhorias: document.getElementById("secao-melhorias"),
+};
 
-botoesAba.forEach(botao => {
-    // Remove o 'disabled' da aba melhorias para que o usuário possa clicar
-    if (botao.getAttribute("data-alvo") === "melhorias") {
-        botao.removeAttribute("disabled");
-        botao.removeAttribute("title");
-    }
-
+botoesAba.forEach((botao) => {
     botao.addEventListener("click", () => {
-        const alvo = botao.getAttribute("data-alvo");
-        if (!alvo || botao.hasAttribute("disabled")) return;
+        const alvo = botao.dataset.alvo;
+        if (!secoes[alvo] || botao.disabled) return;
 
-        // Alterna classe ativa nos botões
-        botoesAba.forEach(b => b.classList.remove("ativa"));
-        botao.classList.add("ativa");
+        botoesAba.forEach((b) => b.classList.toggle("ativa", b === botao));
+        Object.entries(secoes).forEach(([nome, secao]) => {
+            secao.classList.toggle("ativa", nome === alvo);
+        });
 
-        // Alterna a exibição das seções
-        if (alvo === "inicio") {
-            secaoInicio.classList.add("ativa");
-            secaoMelhorias.classList.remove("ativa");
-            secaoMelhorias.style.display = "none";
-            // Invalida o tamanho do mapa caso estivesse oculto
-            setTimeout(() => mapa.invalidateSize(), 100);
-        } else if (alvo === "melhorias") {
-            secaoInicio.classList.remove("ativa");
-            secaoMelhorias.classList.add("ativa");
-            secaoMelhorias.style.display = "flex";
-        }
+        if (alvo === "inicio") setTimeout(() => mapa.invalidateSize(), 100);
     });
 });
 
@@ -243,3 +231,54 @@ if (formMelhoria) {
         }, 4000);
     });
 }
+
+// --- PESQUISA DE LINHAS ---
+const campoBusca = document.getElementById("busca-linha");
+const listaLinhas = document.getElementById("resultado-linhas");
+let temporizadorBusca = null;
+let buscaAtual = 0;
+
+async function pesquisarLinhas(termo) {
+    const minhaBusca = ++buscaAtual;
+    listaLinhas.replaceChildren();
+    if (termo.length < 2) return;
+
+    try {
+        const resposta = await fetch(`/linhas?busca=${encodeURIComponent(termo)}`);
+        if (!resposta.ok) throw new Error(`a API respondeu ${resposta.status}`);
+        const linhas = await resposta.json();
+        if (minhaBusca !== buscaAtual) return; // chegou uma busca mais nova
+
+                if (linhas.length === 0) {
+            const liVazio = document.createElement("li");
+            liVazio.textContent = "Nenhuma linha encontrada";
+            listaLinhas.appendChild(liVazio);
+            return;
+        }
+
+        for (const linha of linhas) {
+            const li = document.createElement("li");
+
+            const spanNumero = document.createElement("span");
+            spanNumero.className = "numero";
+            spanNumero.textContent = linha.numero;
+
+            const spanNome = document.createElement("span");
+            spanNome.className = "nome";
+            spanNome.textContent = linha.nome;
+
+            li.append(spanNumero, spanNome);
+            listaLinhas.appendChild(li);
+        }
+        
+    } catch (erro) {
+        const item = document.createElement("li");
+        item.textContent = "Não foi possível pesquisar agora.";
+        listaLinhas.appendChild(item);
+    }
+}
+
+campoBusca.addEventListener("input", () => {
+    clearTimeout(temporizadorBusca);
+    temporizadorBusca = setTimeout(() => pesquisarLinhas(campoBusca.value.trim()), 300);
+});

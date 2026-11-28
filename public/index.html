@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:,">
 </head>
 <body>
     <main class="app">
@@ -36,7 +37,7 @@
         </div>
 
         <!-- TELA 4: MELHORIAS (Feedback do Usuário) -->
-        <div id="secao-melhorias" class="secao" style="display: none;">
+        <div id="secao-melhorias" class="secao" >
             <section class="cartao-painel">
                 <p class="rotulo">FEEDBACK & IDEIAS</p>
                 <h2>MELHORIAS</h2>
@@ -52,17 +53,27 @@
             </section>
         </div>
 
+        <div id="secao-linhas" class="secao">
+    <section class="cartao-painel">
+        <p class="rotulo">PESQUISAR LINHAS</p>
+        <h2>LINHAS</h2>
+        <label class="rotulo" for="busca-linha">NÚMERO OU NOME DA LINHA</label>
+        <input id="busca-linha" type="search" class="campo" placeholder="Ex: 636 ou Saens Peña" autocomplete="off">
+        <ul id="resultado-linhas" class="lista-linhas" aria-live="polite"></ul>
+    </section>
+</div>
+
         <!-- MENU DE NAVEGAÇÃO INFERIOR -->
         <nav class="menu" aria-label="Navegação principal">
             <button type="button" class="aba ativa" data-alvo="inicio">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg>
                 INÍCIO
             </button>
-            <button type="button" class="aba" data-alvo="linhas" disabled title="Em breve">
+            <button type="button" class="aba" data-alvo="linhas" title="Em breve">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="14" rx="3"/><path d="M5 12h14M8 21v-3M16 21v-3"/></svg>
                 LINHAS
             </button>
-            <button type="button" class="aba" data-alvo="alertas" disabled title="Em breve">
+            <button type="button" class="aba" data-alvo="alertas" >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/></svg>
                 ALERTAS
             </button>

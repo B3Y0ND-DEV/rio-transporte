@@ -287,6 +287,7 @@ a.botao { text-decoration: none; }
     flex-direction: column;
     gap: 14px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    min-height: 0;
 }
 .cartao-painel h2 {
     margin: 0;
@@ -320,3 +321,47 @@ a.botao { text-decoration: none; }
 .formulario-feedback textarea:focus {
     border-color: var(--azul);
 }
+
+.campo {
+    height: 48px;
+    width: 100%;
+    border: 1.5px solid var(--cinza-claro);
+    border-radius: 16px;
+    background: #1A1A1A;
+    color: var(--bege);
+    padding: 0 16px;
+    font: 400 14px "Space Mono", monospace;
+    outline: none;
+}
+
+.campo:focus { border-color: var(--azul); }
+
+.lista-linhas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.lista-linhas li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #1E1E1E;
+    border-radius: 16px;
+    padding: 10px;
+}
+
+.lista-linhas .numero {
+    min-width: 56px;
+    text-align: center;
+    font-family: Doto, monospace;
+    font-weight: 900;
+    font-size: 18px;
+}
+
+.lista-linhas .nome { font-size: 12px; line-height: 1.3; }
