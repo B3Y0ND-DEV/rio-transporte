@@ -347,13 +347,21 @@ a.botao { text-decoration: none; }
     min-height: 0;
 }
 
-.lista-linhas li {
+.lista-linhas li { list-style: none; }
+
+.item-linha {
     display: flex;
     align-items: center;
     gap: 12px;
+    width: 100%;
     background: #1E1E1E;
+    border: 0;
     border-radius: 16px;
     padding: 10px;
+    color: var(--bege);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
 }
 
 .lista-linhas .numero {

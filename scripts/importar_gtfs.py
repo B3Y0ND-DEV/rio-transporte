@@ -106,7 +106,7 @@ def gravar_lote(conexao, lote):
     conexao.commit()
 
 def importar_stop_times(conexao):
-    caminho = PASTA_GTFS / "stop_times.txt" 
+    caminho = PASTA_GTFS / "stop_times.txt"
     total = 0
     lote = []
 
@@ -114,26 +114,63 @@ def importar_stop_times(conexao):
         leitor = csv.DictReader(arquivo)
         for linha in leitor:
             lote.append(
-              (
-                linha["trip_id"],
-                int(linha["stop_sequence"]),
-                linha["stop_id"],
-                hora_para_segundos(linha["arrival_time"]),
-                hora_para_segundos(linha["departure_time"]),
-              )   
-        ) 
-        if len(lote) >= TAMANHO_LOTE:
-            gravar_lote(conexao, lote)
-            total += len(lote)
-            lote = []
-            print(f" {total} horários importados...")    
+                (
+                    linha["trip_id"],
+                    int(linha["stop_sequence"]),
+                    linha["stop_id"],
+                    hora_para_segundos(linha["arrival_time"]),
+                    hora_para_segundos(linha["departure_time"]),
+                )
+            )
+            if len(lote) >= TAMANHO_LOTE:
+                gravar_lote(conexao, lote)
+                total += len(lote)
+                lote = []
+                print(f"  {total} horários importados...")
 
     if lote:
         gravar_lote(conexao, lote)
         total += len(lote)
 
+    print(f"{total} horários importados")
 
-    print(f"{total} horários importados ")            
+
+def gravar_shapes(conexao, lote):
+    conexao.executemany(
+        "INSERT INTO shapes (shape_id, shape_pt_sequence, shape_pt_lat, shape_pt_lon) "
+        "VALUES (?, ?, ?, ?)",
+        lote,
+    )
+    conexao.commit()
+
+
+def importar_shapes(conexao):
+    caminho = PASTA_GTFS / "shapes.txt"
+    total = 0
+    lote = []
+
+    with open(caminho, encoding="utf-8-sig", newline="") as arquivo:
+        leitor = csv.DictReader(arquivo)
+        for linha in leitor:
+            lote.append(
+                (
+                    linha["shape_id"],
+                    int(linha["shape_pt_sequence"]),
+                    float(linha["shape_pt_lat"]),
+                    float(linha["shape_pt_lon"]),
+                )
+            )
+            if len(lote) >= TAMANHO_LOTE:
+                gravar_shapes(conexao, lote)
+                total += len(lote)
+                lote = []
+                print(f"  {total} pontos importados...")
+
+    if lote:
+        gravar_shapes(conexao, lote)
+        total += len(lote)
+
+    print(f"{total} pontos de trajeto importados")
 
 
 def criar_indices(conexao):
@@ -143,17 +180,51 @@ def criar_indices(conexao):
     print("índices criados")
 
 
-
 def main():
     conexao = criar_banco()
     importar_stops(conexao)
     importar_routes(conexao)
     importar_trips(conexao)
     importar_stop_times(conexao)
+    importar_shapes(conexao)
     criar_indices(conexao)
     conexao.close()
 
 
 if __name__ == "__main__":
     main()
-    
+
+def gravar_shapes(conexao, lote):
+    conexao.executemany(
+        "INSERT INTO shapes (shape_id, shape_pt_sequence, shape_pt_lat, shape_pt_lon) "
+        "VALUES (?, ?, ?, ?)",
+        lote,
+    )
+    conexao.commit()
+
+
+def importar_shapes(conexao):
+    caminho = PASTA_GTFS / "shapes.txt"
+    total = 0
+    lote = []
+
+    with open(caminho, encoding="utf-8-sig", newline="") as arquivo:
+        leitor = csv.DictReader(arquivo)
+        for linha in leitor:
+            lote.append(
+                (
+                    # TODO: shape_id (texto), shape_pt_sequence (int),
+                    # shape_pt_lat (float) e shape_pt_lon (float), nessa ordem
+                )
+            )
+            if len(lote) >= TAMANHO_LOTE:
+                gravar_shapes(conexao, lote)
+                total += len(lote)
+                lote = []
+                print(f"  {total} pontos importados...")
+
+    if lote:
+        gravar_shapes(conexao, lote)
+        total += len(lote)
+
+    print(f"{total} pontos de trajeto importados")

@@ -33,4 +33,10 @@ CREATE TABLE stop_times (
   PRIMARY KEY (trip_id, stop_sequence)
 );
 
-
+CREATE TABLE shapes (
+  shape_id TEXT,
+  shape_pt_sequence INTEGER,
+  shape_pt_lat REAL,
+  shape_pt_lon REAL,
+  PRIMARY KEY (shape_id, shape_pt_sequence)
+);

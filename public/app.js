@@ -4,7 +4,7 @@ L.control.attribution({ position: "topleft" }).addTo(mapa);
 
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
-    attribution:  "&copy; OpenStreetMap | Data.Rio (CC-BY)",
+    attribution: "&copy; OpenStreetMap | Data.Rio (CC-BY)",
 }).addTo(mapa);
 
 const camada = L.layerGroup().addTo(mapa);
@@ -196,17 +196,19 @@ const secoes = {
     melhorias: document.getElementById("secao-melhorias"),
 };
 
+function irParaAba(alvo) {
+    botoesAba.forEach((b) => b.classList.toggle("ativa", b.dataset.alvo === alvo));
+    Object.entries(secoes).forEach(([nome, secao]) => {
+        secao.classList.toggle("ativa", nome === alvo);
+    });
+    if (alvo === "inicio") mapa.invalidateSize();
+}
+
 botoesAba.forEach((botao) => {
     botao.addEventListener("click", () => {
         const alvo = botao.dataset.alvo;
         if (!secoes[alvo] || botao.disabled) return;
-
-        botoesAba.forEach((b) => b.classList.toggle("ativa", b === botao));
-        Object.entries(secoes).forEach(([nome, secao]) => {
-            secao.classList.toggle("ativa", nome === alvo);
-        });
-
-        if (alvo === "inicio") setTimeout(() => mapa.invalidateSize(), 100);
+        irParaAba(alvo);
     });
 });
 
@@ -219,7 +221,7 @@ if (formMelhoria) {
     formMelhoria.addEventListener("submit", (e) => {
         e.preventDefault();
         const sugestao = textoMelhoria.value.trim();
-        
+
         if (sugestao.length < 5) return;
 
         // Aqui poderias enviar via fetch para o backend (Node.js/SQLite), por enquanto simulamos o sucesso local:
@@ -249,7 +251,7 @@ async function pesquisarLinhas(termo) {
         const linhas = await resposta.json();
         if (minhaBusca !== buscaAtual) return; // chegou uma busca mais nova
 
-                if (linhas.length === 0) {
+        if (linhas.length === 0) {
             const liVazio = document.createElement("li");
             liVazio.textContent = "Nenhuma linha encontrada";
             listaLinhas.appendChild(liVazio);
@@ -258,6 +260,9 @@ async function pesquisarLinhas(termo) {
 
         for (const linha of linhas) {
             const li = document.createElement("li");
+            const botao = document.createElement("button");
+            botao.type = "button";
+            botao.className = "item-linha";
 
             const spanNumero = document.createElement("span");
             spanNumero.className = "numero";
@@ -267,10 +272,12 @@ async function pesquisarLinhas(termo) {
             spanNome.className = "nome";
             spanNome.textContent = linha.nome;
 
-            li.append(spanNumero, spanNome);
+            botao.append(spanNumero, spanNome);
+            botao.addEventListener("click", () => mostrarTrajeto(linha));
+            li.appendChild(botao);
             listaLinhas.appendChild(li);
         }
-        
+
     } catch (erro) {
         const item = document.createElement("li");
         item.textContent = "Não foi possível pesquisar agora.";
@@ -282,3 +289,33 @@ campoBusca.addEventListener("input", () => {
     clearTimeout(temporizadorBusca);
     temporizadorBusca = setTimeout(() => pesquisarLinhas(campoBusca.value.trim()), 300);
 });
+
+
+// --- TRAJETO DA LINHA NO MAPA ---
+const camadaTrajeto = L.layerGroup().addTo(mapa);
+
+async function mostrarTrajeto(linha) {
+    try {
+        const resposta = await fetch(`/linhas/${encodeURIComponent(linha.route_id)}/trajeto`);
+        if (!resposta.ok) throw new Error(`a API respondeu ${resposta.status}`);
+        const { trajetos } = await resposta.json();
+
+        camadaTrajeto.clearLayers();
+        const cores = ["#2D3BFF", "#111111"]; // uma cor para cada direção
+
+        trajetos.forEach((trajeto, i) => {
+            L.polyline(trajeto.pontos, { color: cores[i % 2], weight: 5, opacity: 0.9 }).addTo(camadaTrajeto);
+        });
+
+        irParaAba("inicio");
+        const todosOsPontos = trajetos.flatMap((t) => t.pontos);
+        mapa.fitBounds(L.latLngBounds(todosOsPontos), {
+            paddingTopLeft: [30, 130],
+            paddingBottomRight: [30, 260],
+        });
+        mostrarMensagem(`LINHA ${linha.numero}`, linha.nome);
+    } catch (erro) {
+        mostrarMensagem("ERRO", `Não foi possível carregar o trajeto (${erro.message}).`);
+        irParaAba("inicio");
+    }
+}

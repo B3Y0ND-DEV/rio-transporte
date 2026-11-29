@@ -116,6 +116,59 @@ app.get("/linhas", (req, res) => {
 
 
 
+const consultaShapesDaLinha = banco.prepare(`
+    SELECT direction_id, shape_id, COUNT(*) AS viagens
+    FROM trips
+    WHERE route_id = ?
+    GROUP BY direction_id, shape_id
+    ORDER BY direction_id, viagens DESC
+`);
+
+const consultaPontosShape = banco.prepare(`
+    SELECT shape_pt_lat AS lat, shape_pt_lon AS lon
+    FROM shapes
+    WHERE shape_id = ?
+    ORDER BY shape_pt_sequence
+`);
+
+app.get("/linhas/:id/trajeto", (req, res) => {
+    const shapes = consultaShapesDaLinha.all(req.params.id);
+    if (shapes.length === 0) {
+        return res.status(404).json({ erro: "Linha não encontrada" });
+    }
+
+    // uma linha pode ter vários desenhos por direção: fica o mais usado pelas viagens
+    const escolhidos = new Map();
+    for (const s of shapes) {
+        if (!escolhidos.has(s.direction_id)) escolhidos.set(s.direction_id, s.shape_id);
+    }
+
+    const trajetos = [...escolhidos]
+        .map(([direcao, shapeId]) => ({
+            direcao,
+            pontos: consultaPontosShape.all(shapeId).map((p) => [p.lat, p.lon]),
+        }))
+        .filter((t) => t.pontos.length > 0);
+
+    if (trajetos.length === 0) {
+        return res.status(404).json({ erro: "Esta linha não tem trajeto cadastrado" });
+    }
+
+    res.json({ trajetos });
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
 app.listen(PORTA, () => {
     console.log(`API rodando em http://localhost:${PORTA}`);
 });

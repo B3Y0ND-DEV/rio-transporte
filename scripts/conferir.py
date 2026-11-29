@@ -20,5 +20,17 @@ orfas = conexao.execute("""
     WHERE stop_id NOT IN (SELECT stop_id FROM stops)
 """).fetchone()[0]
 print("Horários com parada inexistente:", orfas)
+
+
+print("Pontos de trajeto:", conexao.execute("SELECT COUNT(*) FROM shapes").fetchone()[0])
+
+
+print("Pontos de trajeto:", conexao.execute("SELECT COUNT(*) FROM shapes").fetchone()[0])
+
+sem_desenho = conexao.execute("""
+    SELECT COUNT(*) FROM trips
+    WHERE shape_id NOT IN (SELECT shape_id FROM shapes)
+""").fetchone()[0]
+print("Viagens sem desenho de trajeto:", sem_desenho)
    
 conexao.close()        
